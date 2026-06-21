@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParcelTrack Pro — Admin Dashboard</title>
+<link rel="stylesheet" href="Admin.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">📦</span>
+      <h2>Parcel<span>Track</span></h2>
+      <button class="sidebar-close" id="sidebar-close-btn">✕</button>
+    </div>
+
+    <div class="sidebar-section-label">Admin Privileges</div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#" class="nav-link active" data-view="users">
+          <span class="nav-link-icon">👤</span>
+          <span class="nav-link-text">User Management</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-view="parcels">
+          <span class="nav-link-icon">📦</span>
+          <span class="nav-link-text">Parcel Management</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-view="reports">
+          <span class="nav-link-icon">📊</span>
+          <span class="nav-link-text">Reports</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="dsa-chip">Bubble · Selection · Insertion · Linear · Binary</div>
+    </div>
+  </aside>
+
+  <!-- ======================= MAIN ======================= -->
+  <main class="main-content">
+
+    <!-- ---------- TOPBAR / NAVBAR ---------- -->
+    <nav class="navbar">
+      <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle sidebar">☰</button>
+
+      <div class="navbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search" placeholder="Quick search users or parcels…">
+      </div>
+
+      <div class="navbar-right">
+        <div class="navbar-stat" id="nav-total-parcels">
+          <span class="navbar-stat-value">0</span>
+          <span class="navbar-stat-label">Parcels</span>
+        </div>
+        <div class="profile">
+          <div class="avatar">AD</div>
+          <span class="profile-name">Admin</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ---------- PAGE HEADER ---------- -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" id="page-title">User Management</h1>
+        <p class="page-subtitle" id="page-subtitle">View, search, edit, delete users and manage delivery addresses</p>
+      </div>
+    </div>
+
+    <!-- ---------- DSA INFO STRIP ---------- -->
+    <div class="dsa-note" id="dsa-note">
+      <span class="dsa-dot"></span>
+      <span>Search uses <code>Linear Search O(n)</code> · Sort uses <code>Selection Sort O(n²)</code></span>
+    </div>
+
+    <!-- ============== VIEW: USERS ============== -->
+    <section id="view-users" class="view active">
+
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="user-search-input" placeholder="Search by name or email…">
+        </div>
+        <button class="btn" id="user-sort-btn">Sort A→Z</button>
+        <span class="count-chip" id="users-count-chip">0 users</span>
+        <button class="btn btn-primary push-right" id="new-user-btn">+ New User</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Delivery Address</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============== VIEW: PARCELS ============== -->
+    <section id="view-parcels" class="view">
+
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="parcel-search-input" placeholder="Search by item, sender, recipient…">
+        </div>
+        <input type="text" id="tracking-jump-input" class="tracking-input" placeholder="⚡ Exact tracking # (Binary Search)">
+        <button class="btn btn-purple" id="tracking-jump-btn">Find</button>
+        <button class="btn" id="sort-date-btn">Sort: Date</button>
+        <button class="btn" id="sort-priority-btn">Sort: Priority</button>
+        <span class="count-chip" id="parcels-count-chip">0 parcels</span>
+        <button class="btn btn-primary push-right" id="new-parcel-btn">+ New Parcel</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Tracking #</th>
+              <th>Item</th>
+              <th>Sender</th>
+              <th>Recipient</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="parcels-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============== VIEW: REPORTS ============== -->
+    <section id="view-reports" class="view">
+
+      <div class="cards" id="report-cards"></div>
+
+      <div class="panel">
+        <h3 class="panel-title">Status Breakdown</h3>
+        <div id="report-bars"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+
+<!-- ======================= MODALS ======================= -->
+
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="user-modal-title">New User</h3>
+      <button class="modal-close" data-close-modal="user-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>First Name</label>
+        <input type="text" id="user-first-name">
+      </div>
+      <div class="field">
+        <label>Last Name</label>
+        <input type="text" id="user-last-name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="user-email">
+      </div>
+      <div class="field">
+        <label>Delivery Address</label>
+        <input type="text" id="user-address">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close-modal="user-modal">Cancel</button>
+      <button class="btn btn-success" id="user-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="address-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Change Delivery Address</h3>
+      <button class="modal-close" data-close-modal="address-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint">New address for <strong id="address-modal-name"></strong></p>
+      <div class="field">
+        <label>Delivery Address</label>
+        <input type="text" id="address-input">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close-modal="address-modal">Cancel</button>
+      <button class="btn btn-amber" id="address-save-btn">Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="parcel-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="parcel-modal-title">New Parcel</h3>
+      <button class="modal-close" data-close-modal="parcel-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Item Name</label>
+        <input type="text" id="parcel-item-name">
+      </div>
+      <div class="field" id="parcel-sender-group">
+        <label>Sender</label>
+        <select id="parcel-sender"></select>
+      </div>
+      <div class="field" id="parcel-recipient-group">
+        <label>Recipient</label>
+        <select id="parcel-recipient"></select>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="parcel-priority">
+          <option value="Standard">Standard</option>
+          <option value="Express">Express</option>
+          <option value="Same Day">Same Day</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close-modal="parcel-modal">Cancel</button>
+      <button class="btn btn-success" id="parcel-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="status-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Update Status</h3>
+      <button class="modal-close" data-close-modal="status-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint">Tracking #: <strong id="status-modal-tracking" class="mono-accent"></strong></p>
+      <div class="field">
+        <label>New Status</label>
+        <select id="status-select">
+          <option>Pending</option>
+          <option>Collected</option>
+          <option>In Transit</option>
+          <option>Out for Delivery</option>
+          <option>Delivered</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current Location (optional)</label>
+        <input type="text" id="status-location" placeholder="e.g. Nairobi Sorting Centre">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close-modal="status-modal">Cancel</button>
+      <button class="btn btn-purple" id="status-save-btn">Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="Admin.js"></script>
+</body>
+</html>
